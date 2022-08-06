@@ -1,0 +1,361 @@
+# Quick overview over features and usage
+
+## Creating a state machine
+
+```csharp
+StateMachine fsm = new StateMachine();
+```
+
+## Adding states
+
+```csharp
+fsm.AddState("Running", new State(
+    onLogic: state => { }
+));
+```
+
+If you want to add an instance of the `State` class, you can also use the shortcut methods that help reduce the amount of boilerplate code:
+
+```csharp
+fsm.AddState("Running", onLogic: state => { });
+```
+
+Adding an empty state:
+
+```csharp
+fsm.AddState("Running");
+// Same as
+fsm.AddState("Running", new StateBase<string>(needsExitTime: false));
+```
+
+## Setting the start state
+
+Whenever the state machine is initialised / its `OnEnter` method is called (e.g. in a nested state machine), then it transitions to the start state.
+
+```csharp
+fsm.SetStartState("Idle");
+```
+
+This method can also be called before adding the actual start state:
+
+```csharp
+fsm.SetStartState("Idle");
+fsm.AddState("Idle");
+```
+
+## Initialising the state machine
+
+```csharp
+fsm.Init();
+```
+
+## Getting the active state
+
+```csharp
+StateBase<string> state = fsm.ActiveState;
+string name = fsm.ActiveStateName;
+```
+
+## Adding transitions
+
+These are checked on every `OnLogic` call of the state machine (i.e. a polling-based approach).
+
+```csharp
+fsm.AddTransition(new TransitionAfter("Running", "Idle", 2));
+```
+
+If you want to add an instance of the `Transition` class, you can, once again, use the shortcut methods:
+
+```csharp
+fsm.AddTransition("Running", "Jump",
+    transition => Input.GetKeyDown(KeyCode.Space));
+```
+
+Adding unconditional transitions:
+
+```csharp
+fsm.AddTransition("Shoot", "Reload");
+fsm.AddTransition("Shoot", "Reload", forceInstantly: true);
+
+// Same as
+fsm.AddTransition(new TransitionBase<string>("Shoot", "Reload", forceInstantly: true));
+```
+
+You can also have multiple transitions from one state to another (this also applies to the other transitions types, like trigger transitions):
+
+```csharp
+// Example here: The state machine will transition from the "MainMenu" state
+// to the "Game" state after 10 seconds or if the player presses
+// the space key.
+fsm.AddTransition(new TransitionAfter("MainMenu", "Game", 10));
+fsm.AddTransition(new Transition("MainMenu", "Game", t => Input.GetKeyDown(KeyCode.Space)));
+```
+
+The transitions are checked / executed when you call
+
+```csharp
+fsm.OnLogic();
+```
+
+The transitions are checked in the order they are added to the state machine. The first transition added will be checked first.
+
+## Trigger transitions
+
+These are transitions that are event based and only checked when a specific event is triggered.
+
+```csharp
+fsm.AddTriggerTransition("OnHit",
+    new Transition("Alive", "Dead", t => health < 0));
+```
+
+There are also shortcut methods again that can be used:
+
+```csharp
+fsm.AddTriggerTransition("OnHit", "Alive", "Dead");
+// Or
+fsm.AddTriggerTransition("OnHit", "Alive", "Dead", t => health < 0);
+```
+
+To fire an event, run:
+
+```csharp
+fsm.Trigger("OnHit");
+```
+
+If you are using a hierarchical state machine, the event will propagate down the hierarchy. This means that e.g. the when the `OnHit` event is triggered in the top state machine, any nested state machine can use this trigger.
+
+If you only want to activate an event locally without activating it a nested state machine, you can use:
+
+```csharp
+fsm.TriggerLocally("OnHit");
+```
+
+## Transitions from any
+
+UnityHFSM also lets you define transitions that can occur from any state. These are also checked on every `OnLogic` call. (The state machine will not try to transition to the target state when it is already in that state.)
+
+The equivalent in Unity's Animator is the `Any State`:
+
+![](https://raw.githubusercontent.com/Inspiaaa/UnityHFSM/master/docs/Images/AnimatorAnyState.png)
+
+```csharp
+fsm.AddTransitionFromAny(new Transition("", "Dead", t => health < 0));
+```
+
+Using the shortcut methods:
+
+```csharp
+fsm.AddTransitionFromAny("Dead", t => health < 0);
+```
+
+## Trigger transitions from any
+
+These work the same as "transitions from any" and "trigger transitions". They are transitions that are only checked (and executed) when an event is triggered and can transition from any state to a target state.
+
+```csharp
+fsm.AddTriggerTransitionFromAny("OnHit",
+    new Transition("", "Dead", t => health < 0));
+```
+
+```csharp
+fsm.AddTriggerTransitionFromAny("OnHit", "Dead");
+fsm.AddTriggerTransitionFromAny("OnHit", "Dead", forceInstantly: true);
+fsm.AddTriggerTransitionFromAny("OnHit", "Dead", t => health < 0);
+```
+
+These are also only checked when an event is activated with:
+
+```csharp
+fsm.Trigger("OnHit");
+```
+
+## Two way transitions
+
+Two way transitions are transitions that go from a source to a target state when a condition is true, and from the target to the source state when the condition is false:
+
+```csharp
+fsm.AddTwoWayTransition("Idle", "Shoot", t => isInRange);
+
+// Same as
+fsm.AddTransition("Idle", "Shoot", t => isInRange);
+fsm.AddTransition("Shoot", "Idle", t => ! isInRange);
+```
+
+```csharp
+fsm.AddTwoWayTransition("Idle", "Chase", t => distanceToPlayer < 10);
+
+// Changes state if the player is in range and it has been
+// in one state for at least 2 seconds. (E.g. to prevent quick state 
+// changes when distanceToPlayer = 9.99)
+fsm.AddTwoWayTransition(
+    new TransitionAfter(
+        "Idle", 
+        "Chase", 
+        2, 
+        t => distanceToPlayer < 10
+    )
+);
+```
+
+## Two way trigger transitions
+
+Same as two way transitions, but can, similarly to trigger transitions, only transition when an event occurs.
+
+```csharp
+// E.g. item in a game shop
+fsm.AddTwoWayTriggerTransition(
+    "OnCoinsChange", 
+    new Transition(
+        "TooExpensive", 
+        "Affordable",
+        t => coins > 100
+    )
+);
+```
+
+Using the shortcut methods:
+
+```csharp
+fsm.AddTwoWayTriggerTransition(
+    "OnCoinsChange"
+    "TooExpensive", 
+    "Affordable",
+    t => coins > 100);
+```
+
+## Changing states directly
+
+UnityHFSM also allows you to transition to a state without using transitions.
+
+```csharp
+fsm.RequestStateChange("Idle");
+fsm.RequestStateChange("Idle", forceInstantly: true);
+```
+
+If the current state `needsExitTime`, the target state becomes the "pending state". If multiple transitions should have happened, but couldn't because the currently active state had not exited yet, only the most recent transition will actually take place. The other transitions that were overwritten will be forgotten.
+
+## Actions (Custom events)
+
+To let the states define more custom events beside `OnEnter`, `OnLogic` and `OnExit`, you can use the action system. Actions are like the builtin events, but they are defined by the user.
+
+```csharp
+fsm.AddState(
+    "Alive",
+    new State().AddAction("OnHit", () => PlayHitAnimation())
+);
+```
+
+Then to call an action:
+
+```csharp
+fsm.OnAction("OnHit");
+```
+
+When you call an action, only the active state will be informed and, if the state defines this action, will run this action. Unlike transitions you may only define one action per event type.
+
+You can also add multiple actions:
+
+```csharp
+fsm.AddState(
+    "Running",
+    new State()
+        .AddAction("OnFixedUpdate", () => { })
+        .AddAction("OnLateUpdate", () => { })
+);
+```
+
+Example usage for a MonoBehaviour:
+
+```csharp
+void FixedUpdate()
+{
+    fsm.OnAction("OnFixedUpdate");
+}
+```
+
+### Passing a parameter
+
+```csharp
+fsm.AddState(
+    "Alive",
+    new State()
+        .AddAction<float>("OnHit", (float damage) => { })
+        .AddAction<Collision2D>("OnCollision", collision => { })
+);
+```
+
+Running the actions:
+
+```csharp
+fsm.OnAction<float>("OnHit", 5);
+fsm.OnAction<Collision2D>("OnCollision", null);
+```
+
+### Passing multiple parameters
+
+Although you can theoretically only pass one parameter to an action, you can use tuples and especially named tuples to get around this limitation.
+
+```csharp
+fsm.AddState("Alive",
+    new State()
+        .AddAction<(float, string)>(
+            "OnDamage",
+            ((float damage, string damageSource) data) => {
+                Print($"Received {data.damage} from {data.damageSource}");
+            }
+        )
+);
+```
+
+Running the actions:
+
+```csharp
+fsm.OnAction<(float, string)>("OnDamage", (2, "Enemy"));
+// Or
+fsm.OnAction<(float damage, string damageSource)>(
+    "OnDamage",
+    (damage: 2, damageSource: "Enemy"));
+// Or
+fsm.OnAction<(float damage, string damageSource)>("OnDamage", (2, "Enemy"));
+```
+
+## Ghost states
+
+Ghost states are states that the state machine does not want to remain in and will try to exit as soon as possible. That means that once the fsm enters a ghost state, it will instantly review all of its outgoing transitions to check if it can switch states. The "ghost state behaviour" is supported by every state type by simply setting the `isGhostState` field (in the constructor).
+
+Ghost states are useful, because they can help you organise your state machine and manage transitions, as you sometimes want to introduce a "temporary" / "passing" state without introducing a one frame delay.
+
+```csharp
+fsm.AddState("GhostState", new State(isGhostState: true));
+// Using shortcut methods:
+fsm.AddState("GhostState", isGhostState: true);
+```
+
+**Example:**
+
+If you have two states, `Idle` and `Patrol` and you don't know which state to start in upfront, you can add a ghost state that manages this choice at runtime.
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Start
+  Start --> Idle
+  Start --> Patrol
+```
+
+```csharp
+fsm.AddState("Start", isGhostState: true);
+fsm.AddState("Idle");
+fsm.AddState("Patrol");
+
+fsm.SetStartState("Start");
+
+// If the distance to the player > 10, the fsm will transition to the Idle state.
+fsm.AddTransition("Start", "Idle", t => distanceToPlayer > 10);
+
+// Because the state machine reviews the transitions in the order they were added,
+// it will first check the first transition.
+// If the condition is false, the fsm will then try the second transition,
+// which is guaranteed to work.
+fsm.AddTransition("Start", "Patrol");
+```
