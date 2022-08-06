@@ -32,6 +32,8 @@ fsm.AddState("Running", new StateBase<string>(needsExitTime: false));
 
 Whenever the state machine is initialised / its `OnEnter` method is called (e.g. in a nested state machine), then it transitions to the start state.
 
+By default the first state you add is implicitly the start state, but this can be explicitly overwritten:
+
 ```csharp
 fsm.SetStartState("Idle");
 ```
@@ -359,3 +361,11 @@ fsm.AddTransition("Start", "Idle", t => distanceToPlayer > 10);
 // which is guaranteed to work.
 fsm.AddTransition("Start", "Patrol");
 ```
+
+## State Change Timing
+
+The state change timing system in UnityHFSM is actually very simple and efficient. 
+
+If a state does not need exit time (`needsExitTime = false`), then a transition can instantly happen. Otherwise, the target state of the transition is internally stored in a variable called `pendingState` and the responsibility moves to the active state to tell the state machine that it can exit, by calling the `fsm.StateCanExit()` method.
+
+When a transition should happen but has to wait because the active state `needsExitTime`, the state machine calls the active state's `OnExitRequest()` method. If it can instantly exit, it is the state's responsibility to call `fsm.StateCanExit()` in the `OnExitRequest` method. Otherwise it has to call the `fsm.StateCanExit()` some time later.
