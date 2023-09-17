@@ -20,7 +20,7 @@ Although UnityHFSM has some features that are specifically designed for Unity, *
   
 3. Remove features specific to Unity.
   
-    Some features, such as the ability to run coroutines, are built on top of Unity. On one hand you can simply remove them. This is probably the easiest path, as some of the classes are not needed very frequently (e.g. `TransitionOnMouse...`). On the other hand you could rewrite them yourself, which would take a bit more time. For example, if you want to use coroutines in Godot, you could use my library [[HCoroutines](https://github.com/Inspiaaa/HCoroutines)](https://github.com/Inspiaaa/HCoroutines) and build a custom `CoState` class around it.
+    Some features, such as the ability to run coroutines, are built on top of Unity. On one hand you can simply remove them. This is probably the easiest path, as some of the classes are not needed very frequently (e.g. `TransitionOnMouse...`). On the other hand you could rewrite them yourself, which would take a bit more time. For example, if you want to use coroutines in Godot, you could use my library [HCoroutines](https://github.com/Inspiaaa/HCoroutines) and build a custom `CoState` class around it.
   
     Files to remove or edit:
   
