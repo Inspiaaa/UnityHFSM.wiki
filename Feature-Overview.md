@@ -3,7 +3,7 @@
 ## Creating a state machine
 
 ```csharp
-StateMachine fsm = new StateMachine();
+var fsm = new StateMachine();
 ```
 
 ## Adding states
@@ -56,6 +56,13 @@ fsm.Init();
 ```csharp
 StateBase<string> state = fsm.ActiveState;
 string name = fsm.ActiveStateName;
+```
+
+## Getting the nested active states
+
+```csharp
+// E.g. "/Move/Jump"
+string name = fsm.GetActiveHierarchyPath();
 ```
 
 ## Adding transitions
@@ -225,6 +232,27 @@ fsm.AddTwoWayTriggerTransition(
     t => coins > 100);
 ```
 
+## Callbacks when transitions succeed
+
+Most transition types allow you to provide callbacks that get called before or after a transition succeeds.
+
+```csharp
+fsm.AddTransition(
+    new Transition(
+        "A", 
+        "B", 
+        onTransition: transition => Debug.Log("Before"),
+        afterTransition: transition => Debug.Log("After")
+    )
+);
+```
+
+Shortcut methods are also supported:
+
+```csharp
+fsm.AddTransition("A", "B", onTransition: t => Debug.Log("Before"));
+```
+
 ## Changing states directly
 
 UnityHFSM also allows you to transition to a state without using transitions.
@@ -369,3 +397,24 @@ The state change timing system in UnityHFSM is actually very simple and efficien
 If a state does not need exit time (`needsExitTime = false`), then a transition can instantly happen. Otherwise, the target state of the transition is internally stored in a variable called `pendingState` and the responsibility moves to the active state to tell the state machine that it can exit, by calling the `fsm.StateCanExit()` method.
 
 When a transition should happen but has to wait because the active state `needsExitTime`, the state machine calls the active state's `OnExitRequest()` method. If it can instantly exit, it is the state's responsibility to call `fsm.StateCanExit()` in the `OnExitRequest` method. Otherwise it has to call the `fsm.StateCanExit()` some time later.
+
+## Hierarchical State Change Timing (Exit Transitions)
+
+When a nested fsm does not need exit time, it can instantly exit in order to transition to the next state in the root fsm. This means that the exit time behaviour of the nested fsm's active state is ignored.
+
+To prevent this, set `needsExitTime = true` in the nested fsm. Then, so-called exit transitions determine when the nested state machine can exit. These behave like normal transitions, but essentially lead out of the state machine to the parent level ("vertical transition").
+
+Exit transitions are only checked if the state machine should exit, i.e. the parent state machine has a pending transition. If the exit transition succeeds but the nested fsm's active state needs exit time, then the nested state machine will only exit, once its active state is ready (`fsm.StateCanExit()`), unless the transition is forced with `forceInstantly = true`, then it is instant.
+
+```csharp
+var nested = new StateMachine(needsExitTime: true);
+nested.AddState("A");
+nested.AddState("B");
+// ...
+
+// The nested fsm can only exit when it is in the "B" state and
+// the variable x equals 0.
+move.AddExitTransition("B", t => x == 0);
+```
+
+Exit transitions can also be defined for all states (`AddExitTransitionFromAny`), as trigger transitions (`AddExitTriggerTransition`), or as both (`AddExitTriggerTransitionFromAny`) and are fully supported by shortcut methods.
