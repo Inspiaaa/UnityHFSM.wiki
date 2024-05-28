@@ -172,7 +172,7 @@ new State(
 
 ### CoState
 
-- Like the `State` class but allows you to run a Unity coroutine as its logic / update method. See the README for a longer description and a more advanced example.
+- Like the `State` class but allows you to run a Unity coroutine as its logic / update method. See the [README](https://github.com/Inspiaaa/UnityHFSM/blob/master/README.md) for a longer description and a more advanced example.
 
 - Define a coroutine:
 ```csharp
