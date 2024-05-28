@@ -2,6 +2,13 @@
 
 - [Feature Overview](https://github.com/Inspiaaa/UnityHFSM/wiki/Feature-Overview)
 
-## Tutorials:
+## Tutorials
+
 - [How to use UnityHFSM outside of Unity](https://github.com/Inspiaaa/UnityHFSM/wiki/Using-UnityHFSM-outside-of-Unity)
 - [Advanced Tutorial: Guard AI](https://github.com/Inspiaaa/UnityHFSM/wiki/Advanced-Tutorial:-Guard-AI)
+
+## Understanding UnityHFSM
+
+1. [Hybrid State Machines](https://github.com/Inspiaaa/UnityHFSM/wiki/Hybrid-State-Machines)
+2. [State Types](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Types)
+3. [Transition Types](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Types)
