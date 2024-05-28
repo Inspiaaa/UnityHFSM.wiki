@@ -253,6 +253,14 @@ Shortcut methods are also supported:
 fsm.AddTransition("A", "B", onTransition: t => Debug.Log("Before"));
 ```
 
+## Event when any transition occurs
+
+```csharp
+fsm.StateChanged += state => print($"New state: {state.name}");
+```
+
+This event is triggered after a transition takes place. It is also called, when the state machine enters its initial state.
+
 ## Changing states directly
 
 UnityHFSM also allows you to transition to a state without using transitions.
@@ -264,7 +272,7 @@ fsm.RequestStateChange("Idle", forceInstantly: true);
 
 If the current state `needsExitTime`, the target state becomes the "pending state". If multiple transitions should have happened, but couldn't because the currently active state had not exited yet, only the most recent transition will actually take place. The other transitions that were overwritten will be forgotten.
 
-## Actions (Custom events)
+## Actions (custom events)
 
 To let the states define more custom events beside `OnEnter`, `OnLogic` and `OnExit`, you can use the action system. Actions are like the builtin events, but they are defined by the user.
 
@@ -414,7 +422,43 @@ nested.AddState("B");
 
 // The nested fsm can only exit when it is in the "B" state and
 // the variable x equals 0.
-move.AddExitTransition("B", t => x == 0);
+nested.AddExitTransition("B", t => x == 0);
 ```
 
 Exit transitions can also be defined for all states (`AddExitTransitionFromAny`), as trigger transitions (`AddExitTriggerTransition`), or as both (`AddExitTriggerTransitionFromAny`) and are fully supported by shortcut methods.
+
+## Running states in parallel
+
+By using the built-in `ParallelStates` class, you can easily run multiple states / state machines in parallel.
+
+```csharp
+fsm.AddState("Idle");
+
+var nestedFsm = new StateMachine();
+nested.AddState("Wait");
+nested.AddState("Shoot");
+// ...
+
+fsm.AddState("Attack", new ParallelStates(
+	new State(onLogic: s => MoveTowardsPlayer()),
+	new CoState(coroutine: Animate),
+	nestedFsm
+));
+```
+
+By default, when a transition by the parent state machine is requested, it will instantly exit, regardless of whether its child states need exit time. 
+This can be changed by setting `needsExitTime` to true, which makes it wait until *any* child state calls `StateCanExit()` before exiting. If this is undesired or other exit behaviour is wanted, you can set the `canExit` function which determines when the `ParallelStates` state may exit.
+
+```csharp
+new ParallelStates(
+    canExit: s => IsPlayerInRange(),
+    needsExitTime: true,
+
+    new State(onLogic: s => MoveTowardsPlayer()),
+    new State(onLogic: s => Animate())
+);
+```
+
+### Built-in state and transition classes
+
+For an overview over the built-in state classes, see #TODO:Link, and for the transition classes #TODO: Link
