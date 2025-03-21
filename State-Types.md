@@ -25,33 +25,35 @@ classDiagram
     class State
     class CoState
     class StateMachine
+    class ParallelStates
 
-	StateBase <|-- ActionState
-	ActionState <|-- State
-	ActionState <|-- CoState
-	StateBase <|-- StateMachine
-	StateMachine <|-- HybridStateMachine
+    StateBase <|-- ActionState
+    ActionState <|-- State
+    ActionState <|-- CoState
+    StateBase <|-- ParallelStates
+    StateBase <|-- StateMachine
+    StateMachine <|-- HybridStateMachine
 ```
 
 Actual inheritance hierarchy:
 
 ```mermaid
 classDiagram
-	class StateBaseT["StateBase[T]"]
-	class StateBase["StateBase"]
+    class StateBaseT["StateBase[T]"]
+    class StateBase["StateBase"]
 
-	class ActionStateTT["ActionState[T, T]"]
-	class ActionStateT["ActionState[T]"]
-	class ActionState["ActionState"]
+    class ActionStateTT["ActionState[T, T]"]
+    class ActionStateT["ActionState[T]"]
+    class ActionState["ActionState"]
 
-	class StateTT["State[T, T]"]
-	class StateT["State[T]"]
-	class State["State"]
+    class StateTT["State[T, T]"]
+    class StateT["State[T]"]
+    class State["State"]
 
-	class CoStateTT["CoState[T, T]"]
-	class CoStateT["CoState[T]"]
-	class CoState["CoState"]
-	
+    class CoStateTT["CoState[T, T]"]
+    class CoStateT["CoState[T]"]
+    class CoState["CoState"]
+    
     class StateMachineTTT["StateMachine[T, T, T]"]
     class StateMachineTT["StateMachine[T, T]"]
     class StateMachineT["StateMachine[T]"]
@@ -62,24 +64,29 @@ classDiagram
     class HybridStateMachineT["HybridStateMachine[T]"]
     class HybridStateMachine["HybridStateMachine"]
 
-	class IActionableT["IActionable[T]"]
-	<<Interface>> IActionableT
+    class ParallelStatesTTT["ParallelStates[T, T, T]"]
+    class ParallelStatesTT["ParallelStates[T, T]"]
+    class ParallelStatesT["ParallelStates[T]"]
+    class ParallelStates["ParallelStates"]
 
-	StateBaseT <|-- StateBase
+    class IActionableT["IActionable[T]"]
+    <<Interface>> IActionableT
 
-	StateBaseT <|-- ActionStateTT
-	ActionStateTT <|-- ActionStateT
-	ActionStateTT <|-- ActionState
+    StateBaseT <|-- StateBase
 
-	ActionStateTT <|-- StateTT
-	StateTT <|-- StateT
-	StateTT <|-- State
-	
-	ActionStateTT <|-- CoStateTT
-	CoStateTT <|-- CoStateT
-	CoStateTT <|-- CoState
+    StateBaseT <|-- ActionStateTT
+    ActionStateTT <|-- ActionStateT
+    ActionStateTT <|-- ActionState
 
-	StateBaseT <|-- StateMachineTTT
+    ActionStateTT <|-- StateTT
+    StateTT <|-- StateT
+    StateTT <|-- State
+    
+    ActionStateTT <|-- CoStateTT
+    CoStateTT <|-- CoStateT
+    CoStateTT <|-- CoState
+
+    StateBaseT <|-- StateMachineTTT
     StateMachineTTT <|-- StateMachineTT
     StateMachineTTT <|-- StateMachineT
     StateMachineTTT <|-- StateMachine
@@ -88,9 +95,14 @@ classDiagram
     HybridStateMachineTTT <|-- HybridStateMachineTT
     HybridStateMachineTTT <|-- HybridStateMachineT
     HybridStateMachineTTT <|-- HybridStateMachine
+
+    StateBaseT <|-- ParallelStatesTTT
+    ParallelStatesTTT <|-- ParallelStatesTT
+    ParallelStatesTTT <|-- ParallelStatesT
+    ParallelStatesTTT <|-- ParallelStates
     
-	ActionStateTT ..|> IActionableT
-	StateMachineTTT ..|> IActionableT
+    ActionStateTT ..|> IActionableT
+    StateMachineTTT ..|> IActionableT
 ```
 
 This diagram can also explain some minor inconveniences found in UnityHFSM.
