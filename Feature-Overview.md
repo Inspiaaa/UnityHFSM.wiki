@@ -272,6 +272,20 @@ fsm.RequestStateChange("Idle", forceInstantly: true);
 
 If the current state `needsExitTime`, the target state becomes the "pending state". If multiple transitions should have happened, but couldn't because the currently active state had not exited yet, only the most recent transition will actually take place. The other transitions that were overwritten will be forgotten.
 
+## Returning to the last state on enter
+
+When working with hierarchical state machines, you sometimes want a nested state machine to return to its last active state when it enters, instead of its original start state. This can be done by setting the `rememberLastState` parameter to `true` in the constructor of the state machine class. Note that it is set to `false` by default.
+
+```csharp
+var nestedFsm = new StateMachine(rememberLastState: true);
+
+var mainFsm = new StateMachine();
+mainFsm.AddState("A", nestedFsm);
+// ...
+```
+
+You can also use this feature in the HybridStateMachine class.
+
 ## Actions (custom events)
 
 To let the states define more custom events beside `OnEnter`, `OnLogic` and `OnExit`, you can use the action system. Actions are like the builtin events, but they are defined by the user.
