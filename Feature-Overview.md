@@ -420,6 +420,9 @@ If a state does not need exit time (`needsExitTime = false`), then a transition 
 
 When a transition should happen but has to wait because the active state `needsExitTime`, the state machine calls the active state's `OnExitRequest()` method. If it can instantly exit, it is the state's responsibility to call `fsm.StateCanExit()` in the `OnExitRequest` method. Otherwise it has to call the `fsm.StateCanExit()` some time later.
 
+> Note on `StateCanExit`: This signal is only valid for this exact point in time. It does not tell the state machine that it is still safe to perform a transition at a later point in the future; it is not "saved" or remembered.
+> This means that calling this method before there are any pending transitions (e.g. during `OnEnter`) has no effect.
+
 ## Hierarchical State Change Timing (Exit Transitions)
 
 When a nested fsm does not need exit time, it can instantly exit in order to transition to the next state in the root fsm. This means that the exit time behaviour of the nested fsm's active state is ignored.
