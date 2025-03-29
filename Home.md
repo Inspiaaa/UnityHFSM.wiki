@@ -6,6 +6,7 @@
 
 - [How to use UnityHFSM outside of Unity](https://github.com/Inspiaaa/UnityHFSM/wiki/Using-UnityHFSM-outside-of-Unity)
 - [Advanced Tutorial: Guard AI](https://github.com/Inspiaaa/UnityHFSM/wiki/Advanced-Tutorial:-Guard-AI)
+- [Visualising State Machines with Animator Graphs](https://github.com/Inspiaaa/UnityHFSM/wiki/Visualising-State-Machines-with-Animator-Graphs)
 
 ## Understanding UnityHFSM
 
