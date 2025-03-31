@@ -1,8 +1,10 @@
-# Overview over the built-in transition classes 
+# Overview over the built-in transition classes
 
-In their most basic form, transitions describe when the state machine should change from one state to another. UnityHFSM provides multiple kinds of transitions that you can use in your project in different situations, e.g. regular transitions, trigger transitions, transitions from any ... (see the [feature overview](https://github.com/Inspiaaa/UnityHFSM/wiki/Feature-Overview) for more information).
+In their most basic form, transitions describe when the state machine should change from one state to another. UnityHFSM provides multiple kinds of transitions that you can use in your project for different situations, e.g. regular transitions, trigger transitions, transitions from any ... (see the [feature overview](https://github.com/Inspiaaa/UnityHFSM/wiki/Feature-Overview) for more information).
 
 What is common to all of them is that you need some code that decides whether a transition is "active", i.e. should occur. This is what the transition *classes* are for. UnityHFSM provides multiple transition classes that you can use to significantly reduce the amount of code required to achieve certain behaviours.
+
+In other words, the state machine transition types ("add ... transition") determine when a transition is checked (and how it behaves in the case of exit transitions), whereas the transition classes decide if a state change should happen once checked.
 
 As with the [state types](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Classes), the base transition classes use generics to allow you to use different types for the identifiers of states. Thanks to class overloads, boilerplate code is kept to a minimum for the most common use case (using strings for the state names).
 
@@ -26,7 +28,7 @@ new TransitionBase("FromState", "ToState", forceInstantly: false);
 new TransitionBase<int>(0, 1, forceInstantly: false);
 ```
 - Generic overloads:
-  - `TransitionBase` = `TransitionBase<string>`
+    - `TransitionBase` = `TransitionBase<string>`
 
 ### Transition
 
@@ -41,7 +43,7 @@ new Transition("Idle", "Follow", self => DistanceToPlayer < 5);
 
 - Generic type parameters: `Transition<TStateId>`
 - Generic overloads:
-  - `Transition` = `Transition<string>`
+    - `Transition` = `Transition<string>`
 
 ### TransitionAfter
 
