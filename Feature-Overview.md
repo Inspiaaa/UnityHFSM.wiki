@@ -474,11 +474,11 @@ This can be changed by setting `needsExitTime` to true, which makes it wait unti
 
 ```csharp
 new ParallelStates(
-    canExit: s => IsPlayerInRange(),
-    needsExitTime: true,
+    canExit: s => IsPlayerInRange(),
+    needsExitTime: true,
 
-    new State(onLogic: s => MoveTowardsPlayer()),
-    new State(onLogic: s => Animate())
+    new State(onLogic: s => MoveTowardsPlayer()),
+    new State(onLogic: s => Animate())
 );
 ```
 
