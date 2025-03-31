@@ -234,7 +234,7 @@ fsm.AddTwoWayTriggerTransition(
 
 ## Other transition classes
 
-Besides the default `Transition` class, you can also use other built-in or custom transition classes. They can provide special behaviour on top of the aforementioned transition types, e.g. transitions that only activate after a certain delay. See the [Transition Classes](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Classes) wiki page for more information. 
+Besides the default `Transition` class, you can also use other built-in or custom transition classes. They can provide special behaviour on top of the aforementioned transition types, e.g. transitions that only activate after a certain delay. See the [Transition Classes](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Classes) wiki page for more information.
 
 ## Callbacks when transitions succeed
 
@@ -447,6 +447,8 @@ nested.AddExitTransition("B", t => x == 0);
 ```
 
 Exit transitions can also be defined for all states (`AddExitTransitionFromAny`), as trigger transitions (`AddExitTriggerTransition`), or as both (`AddExitTriggerTransitionFromAny`) and are fully supported by shortcut methods.
+
+Furthermore, if you want to perform an exit transition directly without using exit transition objects, you can use the `RequestExit()` method. This is conceptually similar to the `RequestStateChange()` method for normal transitions.
 
 ## Running states in parallel
 
