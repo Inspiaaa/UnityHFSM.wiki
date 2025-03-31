@@ -448,7 +448,7 @@ nested.AddExitTransition("B", t => x == 0);
 
 Exit transitions can also be defined for all states (`AddExitTransitionFromAny`), as trigger transitions (`AddExitTriggerTransition`), or as both (`AddExitTriggerTransitionFromAny`) and are fully supported by shortcut methods.
 
-Furthermore, if you want to perform an exit transition directly without using exit transition objects, you can use the `RequestExit()` method. This is conceptually similar to the `RequestStateChange()` method for normal transitions.
+Furthermore, if you want to perform an exit transition directly without using exit transition objects, you can use the `RequestExit()` method. This is conceptually similar to the `RequestStateChange()` method for normal transitions. Note that calling this method only has an effect when the parent state machine is awaiting a transition.
 
 ## Running states in parallel
 
