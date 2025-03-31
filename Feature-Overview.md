@@ -482,4 +482,4 @@ new ParallelStates(
 
 ### Built-in state and transition classes
 
-For an overview over the built-in state classes, see [this page](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Types), and for the transition classes [this page](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Types).
+For a complete overview over the built-in state classes, see [this page](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Classes), and for the transition classes [this page](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Classes).
