@@ -232,6 +232,10 @@ fsm.AddTwoWayTriggerTransition(
     t => coins > 100);
 ```
 
+## Other transition classes
+
+Besides the default `Transition` class, you can also use other built-in or custom transition classes. They can provide special behaviour on top of the aforementioned transition types, e.g. transitions that only activate after a certain delay. See the [Transition Classes](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Classes) wiki page for more information. 
+
 ## Callbacks when transitions succeed
 
 Most transition types allow you to provide callbacks that get called before or after a transition succeeds.
@@ -414,7 +418,7 @@ fsm.AddTransition("Start", "Patrol");
 
 ## State Change Timing
 
-The state change timing system in UnityHFSM is actually very simple and efficient. 
+The state change timing system in UnityHFSM is actually very simple and efficient.
 
 If a state does not need exit time (`needsExitTime = false`), then a transition can instantly happen. Otherwise, the target state of the transition is internally stored in a variable called `pendingState` and the responsibility moves to the active state to tell the state machine that it can exit, by calling the `fsm.StateCanExit()` method.
 
@@ -463,7 +467,7 @@ fsm.AddState("Attack", new ParallelStates(
 ));
 ```
 
-By default, when a transition by the parent state machine is requested, it will instantly exit, regardless of whether its child states need exit time. 
+By default, when a transition by the parent state machine is requested, it will instantly exit, regardless of whether its child states need exit time.
 This can be changed by setting `needsExitTime` to true, which makes it wait until *any* child state calls `StateCanExit()` before exiting. If this is undesired or other exit behaviour is wanted, you can set the `canExit` function which determines when the `ParallelStates` state may exit.
 
 ```csharp
