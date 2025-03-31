@@ -26,6 +26,7 @@ classDiagram
     class CoState
     class StateMachine
     class ParallelStates
+    class DecoratedState
 
     StateBase <|-- ActionState
     ActionState <|-- State
@@ -33,6 +34,7 @@ classDiagram
     StateBase <|-- ParallelStates
     StateBase <|-- StateMachine
     StateMachine <|-- HybridStateMachine
+    StateBase <|-- DecoratedState
 ```
 
 Actual inheritance hierarchy:
@@ -68,9 +70,21 @@ classDiagram
     class ParallelStatesTT["ParallelStates[T, T]"]
     class ParallelStatesT["ParallelStates[T]"]
     class ParallelStates["ParallelStates"]
+    
+    class DecoratedStateTT["DecoratedState[T, T]"]
+    class DecoratedState["DecoratedState"]
 
     class IActionableT["IActionable[T]"]
     <<Interface>> IActionableT
+    
+    class IActionable["IActionable"]
+    <<Interface>> IActionable
+    
+    class ITriggerableT["ITriggerable[T]"]
+    <<Interface>> ITriggerableT
+    
+    class ITriggerable["ITriggerable"]
+    <<Interface>> ITriggerable
 
     StateBaseT <|-- StateBase
 
@@ -101,8 +115,18 @@ classDiagram
     ParallelStatesTTT <|-- ParallelStatesT
     ParallelStatesTTT <|-- ParallelStates
     
+    StateBaseT <|-- DecoratedStateTT
+    DecoratedStateTT <|-- DecoratedState
+    
+    IActionableT <|-- IActionable
+    ITriggerableT <|-- ITriggerable
+    
     ActionStateTT ..|> IActionableT
     StateMachineTTT ..|> IActionableT
+    DecoratedStateTT ..|> IActionableT
+    
+    StateMachineTTT ..|> ITriggerableT
+    DecoratedStateTT ..|> ITriggerableT
 ```
 
 This diagram can also explain some minor inconveniences found in UnityHFSM.
@@ -133,7 +157,7 @@ var fsm = new StateMachine<int>();
 fsm.AddState(5, state);
 ```
 - Generic overloads:
-	- `StateBase` = `StateBase<string>`
+   - `StateBase` = `StateBase<string>`
 
 ### ActionState
 
@@ -142,14 +166,14 @@ fsm.AddState(5, state);
 
 ```csharp
 new ActionState(needsExitTime: false)
-    .AddAction("OnGameOver", () => print("GameOver"))
-    .AddAction<float>("OnHit", damage => print($"Damage: {damage}"));
+    .AddAction("OnGameOver", () => print("GameOver"))
+    .AddAction<float>("OnHit", damage => print($"Damage: {damage}"));
 ```
 
 - Generic type parameters: `ActionState<TStateId, TEvent>`
-- Generic overloads: 
-	- `ActionState` = `ActionState<string, string>`
-	- `ActionState<TStateId>` = `ActionState<TStateId, string>`
+- Generic overloads:
+   - `ActionState` = `ActionState<string, string>`
+   - `ActionState<TStateId>` = `ActionState<TStateId, string>`
 
 ### State
 
@@ -161,22 +185,22 @@ new ActionState(needsExitTime: false)
 
 ```csharp
 new State(
-    onEnter: self => {
-        // Called when this state becomes the active state.
-    },
-    onLogic: self => {
-        // Called every frame.
-    },
-    onExit: self => {
-        // Called when the state machine transitions to another state.
-    },
-    canExit: self => {
-        // Called while a transition is pending to check whether the state
-        // can exit.
-        return false; // Default.
-    },
-    needsExitTime: false,
-    isGhostState: false
+    onEnter: self => {
+        // Called when this state becomes the active state.
+    },
+    onLogic: self => {
+        // Called every frame.
+    },
+    onExit: self => {
+        // Called when the state machine transitions to another state.
+    },
+    canExit: self => {
+        // Called while a transition is pending to check whether the state
+        // can exit.
+        return false; // Default.
+    },
+    needsExitTime: false,
+    isGhostState: false
 );
 ```
 
@@ -190,32 +214,32 @@ new State(
 ```csharp
 IEnumerator MyCoroutine()
 {
-    // ...
-    yield return null;
-    // ...
-    yield return new WaitForSeconds(2);
+    // ...
+    yield return null;
+    // ...
+    yield return new WaitForSeconds(2);
 }
 ```
 
 - Create the `CoState`:
 ```csharp
 new CoState(
-    this,  // Pass in the MonoBehaviour that should run the coroutine.
-    MyCoroutine,
-    onEnter: self => { },
-    onExit: self => { },
-    canExit: self => false,
-    loop: true  // If true, the coroutine is run again once completed.
-    needsExitTime: false,
-    isGhostState: false
+    this,  // Pass in the MonoBehaviour that should run the coroutine.
+    MyCoroutine,
+    onEnter: self => { },
+    onExit: self => { },
+    canExit: self => false,
+    loop: true  // If true, the coroutine is run again once completed.
+    needsExitTime: false,
+    isGhostState: false
 );
 ```
 
 - If you don't need `onEnter` / `onExit` / `needsExitTime`, you can simply leave them with their default value (Same applies to the other state and transition classes).
 ```csharp
 new CoState(
-    this,
-    MyCoroutine
+    this,
+    MyCoroutine
 );
 ```
 
@@ -223,23 +247,23 @@ new CoState(
 
 ### ParallelStates
 
-- State class that allows you to run multiple states in parallel. 
+- State class that allows you to run multiple states in parallel.
 
 ```csharp
 new ParallelStates(
-    new State(onLogic: self => MoveTowardsPlayer()),
-    new State(onLogic: self => Animate())
+    new State(onLogic: self => MoveTowardsPlayer()),
+    new State(onLogic: self => Animate())
 );
 ```
 
 - By default, when a transition by the parent state machine is requested, it will instantly exit, regardless of whether its child states need exit time. This can be changed by setting `needsExitTime` to true, which will make it wait until *any* child state calls `StateCanExit()` before exiting. If this is undesired or other exit behaviour is wanted, you can set the `canExit` function which determines when the `ParallelStates` state may exit.
 ```csharp
 new ParallelStates(
-    canExit: self => IsPlayerInRange(),
-    needsExitTime: true,
+    canExit: self => IsPlayerInRange(),
+    needsExitTime: true,
 
-    new State(onLogic: s => MoveTowardsPlayer()),
-    new State(onLogic: s => Animate())
+    new State(onLogic: s => MoveTowardsPlayer()),
+    new State(onLogic: s => Animate())
 );
 ```
 
@@ -257,19 +281,62 @@ fsm.AddState("FollowPlayer", state);
 - If all the child states have names, then calling the `GetActiveHierarchyPath()` gives you useful debug information:
 ```csharp
 // When the "FollowPlayer" state is active...
-print(fsm.GetActiveHierarchyPath());  // Prints "FollowPlayer/(Move & Animate)"
+print(fsm.GetActiveHierarchyPath());  // Prints "FollowPlayer/(Move & Animate)"
 ```
 
 - Calling `GetActiveHierarchyPath()` on a more complex parallel state machine that has nested state machines may return something like this: `"/FollowPlayer/(Move/Jump & Animate & Defend/Block)"`
 
 - Generic type parameters: `ParallelStates<TOwnId, TStateId, TEvent>`
-	- `TOwnId`: Type of the name / identifier of the `ParallelStates` state in the parent state machine.
-	- `TStateId`: Type for the names / identifiers of the child states. These names fulfil no direct function and are only meant for debugging purposes (they appear when calling `GetActiveHierarchyPath()`).
-	- `TEvent`: Type for the events / action triggers.
-- Generic overloads: 
-	- `ParallelStates` = `ParallelStates<string, string, string>`
-	- `ParallelStates<TStateId>` = `ParallelStates<TStateId, TStateId, string>`
-	- `ParallelStates<TStateId, TEvent>` = `ParallelStates<TStateId, TStateId, TEvent>`
+   - `TOwnId`: Type of the name / identifier of the `ParallelStates` state in the parent state machine.
+   - `TStateId`: Type for the names / identifiers of the child states. These names fulfil no direct function and are only meant for debugging purposes (they appear when calling `GetActiveHierarchyPath()`).
+   - `TEvent`: Type for the events / action triggers.
+- Generic overloads:
+   - `ParallelStates` = `ParallelStates<string, string, string>`
+   - `ParallelStates<TStateId>` = `ParallelStates<TStateId, TStateId, string>`
+   - `ParallelStates<TStateId, TEvent>` = `ParallelStates<TStateId, TStateId, TEvent>`
+
+### DecoratedState
+
+- State type that wraps another state. It behaves like the wrapped state (e.g. regarding the timing behaviour), but allows you to add additional behaviour for the enter / logic / exit events.
+
+```csharp
+var myState = new State(); // ...
+
+var decoratedState = new DecoratedState(
+    myState,  // Wraps the myState instance.
+    beforeOnEnter: state => { },
+    afterOnEnter: state => { },
+    beforeOnLogic: state => { },
+    afterOnLogic: state => { },
+    beforeOnExit: state => { },
+    afterOnExit: state => { }
+);
+
+fsm.AddState("MyState", decoratedState);
+```
+
+- This class could be useful for debugging or when you want to extend the functionality of common code.
+- It is used extensively in the unit testing code to track the order of events.
+
+- If you want to decorate multiple states with the same functionality, you can use the `StateDecorator` class. This class allows you to store the methods once and then create `DecoratedState` instances for every provided state:
+
+```csharp
+var decorator = new StateDecorator(
+    beforeOnEnter: state => { }
+    // ...
+);
+
+var decoratedState = decorator.Decorate(myState);
+```
+
+- Generic type parameters: `DecoratedState<TStateId, TEvent>`
+  - `TStateId`: Type of the name / identifier used in the wrapped state.
+  - `TEvent`: Type for the events / action triggers used in the hierarchy that the state is placed in.
+
+- Generic overloads:
+  - `DecoratedState = DecoratedState<string, string>`
+
+- The generics and overloads are the same for the `StateDecorator` class
 
 ---
 
@@ -284,23 +351,23 @@ The base class of all state machines is the `StateMachine<TOwnId, TStateId, TEve
 
 ```csharp
 var fsm = new StateMachine(
-    needsExitTime: false,  // Only when used as a nested fsm.
-    isGhostState: false,  // Only when used as a nested fsm.
-    // Only when used as a nested fsm: If true, the state machine will 
-    // return to its last active state when it enters, instead of its 
-    // original start state.
-    rememberLastState: false
+    needsExitTime: false,  // Only when used as a nested fsm.
+    isGhostState: false,  // Only when used as a nested fsm.
+    // Only when used as a nested fsm: If true, the state machine will 
+    // return to its last active state when it enters, instead of its 
+    // original start state.
+    rememberLastState: false
 );
 ```
 
 - Generic type parameters: `StateMachine<TOwnId, TStateId, TEvent>`
-	- `TOwnId`: Only relevant for nested state machines: When this state machine is a nested state machine, i.e. it is a state inside a parent state machine, `TOwnId` determines the type of its name / identifier in the parent fsm.
-	- `TStateId`: Type of the names / identifiers of states in this state machine.
-	- `TEvent`: Type for the events / action triggers.
-- Generic overloads: 
-	- `StateMachine` = `StateMachine<string, string, string>`
-	- `StateMachine<TStateId>` = `StateMachine<TStateId, TStateId, string>`
-	- `StateMachine<TStateId, TEvent>` = `StateMachine<TStateId, TStateId, TEvent>`
+   - `TOwnId`: Only relevant for nested state machines: When this state machine is a nested state machine, i.e. it is a state inside a parent state machine, `TOwnId` determines the type of its name / identifier in the parent fsm.
+   - `TStateId`: Type of the names / identifiers of states in this state machine.
+   - `TEvent`: Type for the events / action triggers.
+- Generic overloads:
+   - `StateMachine` = `StateMachine<string, string, string>`
+   - `StateMachine<TStateId>` = `StateMachine<TStateId, TStateId, string>`
+   - `StateMachine<TStateId, TEvent>` = `StateMachine<TStateId, TStateId, TEvent>`
 
 ### HybridStateMachine
 
@@ -309,30 +376,30 @@ var fsm = new StateMachine(
 
 ```csharp
 var fsm = new HybridStateMachine(
-    beforeOnEnter: self => {
-        // Called before the OnEnter method of the start state when the parent
-        // state machine switches to this state machine.
-    },
-    afterOnEnter: self => {
-        // Called after the OnEnter method of the start state.
-    },
+    beforeOnEnter: self => {
+        // Called before the OnEnter method of the start state when the parent
+        // state machine switches to this state machine.
+    },
+    afterOnEnter: self => {
+        // Called after the OnEnter method of the start state.
+    },
 
-    beforeOnLogic: self => {
-        // Called on each OnLogic call before the OnLogic method 
-        // of the active state.
-    },
-    afterOnLogic: self => {
-        // Called after the OnLogic method of the active state.
-    },
+    beforeOnLogic: self => {
+        // Called on each OnLogic call before the OnLogic method 
+        // of the active state.
+    },
+    afterOnLogic: self => {
+        // Called after the OnLogic method of the active state.
+    },
 
-    beforeOnExit: self => {
-        // Called before the OnExit method of the active state when the parent
-        // state machine switches to another state, exiting this state machine.
-    },
-    afterOnExit: self => {
-        // Called after the OnExit method of the active state.
-    },
-    // ... (same as StateMachinee)
+    beforeOnExit: self => {
+        // Called before the OnExit method of the active state when the parent
+        // state machine switches to another state, exiting this state machine.
+    },
+    afterOnExit: self => {
+        // Called after the OnExit method of the active state.
+    },
+    // ... (same as StateMachinee)
 );
 
 fsm.AddAction<float>("OnHit", damage => print(damage));
