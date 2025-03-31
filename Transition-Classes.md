@@ -1,4 +1,4 @@
-# Overview over the built-in transition types
+# Overview over the built-in transition classes 
 
 In their most basic form, transitions describe when the state machine should change from one state to another. UnityHFSM provides multiple kinds of transitions that you can use in your project in different situations, e.g. regular transitions, trigger transitions, transitions from any ... (see the [feature overview](https://github.com/Inspiaaa/UnityHFSM/wiki/Feature-Overview) for more information).
 
