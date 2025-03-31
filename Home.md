@@ -11,5 +11,5 @@
 ## Understanding UnityHFSM
 
 1. [Hybrid State Machines](https://github.com/Inspiaaa/UnityHFSM/wiki/Hybrid-State-Machines)
-2. [State Types](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Types)
-3. [Transition Types](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Types)
+2. [State Classes](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Classes)
+3. [Transition Classes](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Classes)
