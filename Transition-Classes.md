@@ -4,7 +4,7 @@ In their most basic form, transitions describe when the state machine should cha
 
 What is common to all of them is that you need some code that decides whether a transition is "active", i.e. should occur. This is what the transition *classes* are for. UnityHFSM provides multiple transition classes that you can use to significantly reduce the amount of code required to achieve certain behaviours.
 
-As with the [state types](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Types), the base transition classes use generics to allow you to use different types for the identifiers of states. Thanks to class overloads, boilerplate code is kept to a minimum for the most common use case (using strings for the state names).
+As with the [state types](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Classes), the base transition classes use generics to allow you to use different types for the identifiers of states. Thanks to class overloads, boilerplate code is kept to a minimum for the most common use case (using strings for the state names).
 
 The base class of all transition classes is the `TransitionBase<TStateId>` class. The higher-level transition types inherit from this class and provide additional features, such as the support for conditions.
 
