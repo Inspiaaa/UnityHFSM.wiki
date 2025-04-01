@@ -704,9 +704,13 @@ Then in the `Start` method, we can edit the line that adds the `Search` state:
 fsm.AddState("Search", new CoState(this, Search, loop: false));
 ```
 
-Congratulations! You have finished the guard AI example. The example is also available as a playable sample in the `Samples~` folder.
+**Congratulations! You have finished the guard AI example.** The example is also available as a playable sample in the `Samples~` folder.
 
-The code should look something like this:
+If you are interested in seeing how you can visualise this state machine using an animator graph, you can check out [this wiki page](https://github.com/Inspiaaa/UnityHFSM/wiki/Visualising-State-Machines-with-Animator-Graphs).
+
+![Animator Graph Example](https://raw.githubusercontent.com/Inspiaaa/UnityHFSM/d679f37e70eada76f7742a53b3eed03bb6a4dfe3/docs/Images/AnimatorGraphVideo.gif)
+
+In the end, the code should look something like this:
 
 ```csharp
 public class GuardAI : MonoBehaviour
