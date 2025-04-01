@@ -13,3 +13,7 @@
 1. [Hybrid State Machines](https://github.com/Inspiaaa/UnityHFSM/wiki/Hybrid-State-Machines)
 2. [State Classes](https://github.com/Inspiaaa/UnityHFSM/wiki/State-Classes)
 3. [Transition Classes](https://github.com/Inspiaaa/UnityHFSM/wiki/Transition-Classes)
+
+---
+
+- [Development](https://github.com/Inspiaaa/UnityHFSM/wiki/Development)
