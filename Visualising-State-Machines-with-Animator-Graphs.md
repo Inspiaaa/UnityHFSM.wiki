@@ -115,7 +115,7 @@ The following tutorial shows you how you can use this feature. The example code 
    ```
    By starting the game, selecting the game object with the animator and opening the animator controller from the assets, we can see what the state machine is doing.
 
-   ![Live Preview Animation](https://github.com/user-attachments/assets/2dc59079-9afe-49a0-87cf-d31151e3ae79)
+   ![Live Preview Animation](https://raw.githubusercontent.com/Inspiaaa/UnityHFSM/d679f37e70eada76f7742a53b3eed03bb6a4dfe3/docs/Images/AnimatorGraphVideo.gif)
 
 ---
 
